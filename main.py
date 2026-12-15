@@ -30,6 +30,8 @@ def validate(entry: str) -> None:
         raise ValueError(f"entry must be 1-{LIMIT} characters, got {len(entry)}")
     if entry != entry.strip():
         raise ValueError("entry must not have leading or trailing whitespace")
+    if "  " in entry:
+        raise ValueError("entry must not contain double spaces")
 
 
 def main() -> int:
@@ -38,6 +40,7 @@ def main() -> int:
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(ENTRY + "\n")
     print(ENTRY)
+    print(f"({len(ENTRY)} characters, limit {LIMIT})")
     return 0
 
 
