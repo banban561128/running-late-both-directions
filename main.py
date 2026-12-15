@@ -1,16 +1,12 @@
-#!/usr/bin/env python3
-"""Both Gave Directions — entry for "One Line: The Funniest Reason You Are Running Late Today".
+"""Two navigators, only one of whom knows the destination.
 
-Why this line works:
-- "18 minutes" against "41" does the arithmetic of being late:
-  the trip was shorter than the phone call about the trip, so no
-  further explanation is needed once those numbers collide.
-- GPS and Mom are two authorities giving directions, only one of
-  which knows the destination — everyone has lived the version
-  where a parent narrates a route they are not on.
-- "both gave directions" closes on the parallel: competence and
-  confidence turn out to be unrelated, and the speaker, stuck
-  between them, obeyed both. That is the reversal, saved for last.
+The setup pits machine precision against maternal endurance: the
+GPS promised an 18-minute trip, then Mom's call stretched to 41
+minutes, quietly more than doubling the journey. The punchline
+notices the asymmetry -- just one voice actually knew where the
+driver was headed, yet both felt qualified to issue directions.
+Everyone who has taken a parent's call behind the wheel recognizes
+that second, purely confident navigation system.
 """
 
 import os
@@ -23,26 +19,34 @@ ENTRY = (
 LIMIT = 200
 
 
-def validate(entry: str) -> None:
-    if "\n" in entry or "\r" in entry:
-        raise ValueError("entry must be a single line")
-    if not 1 <= len(entry) <= LIMIT:
-        raise ValueError(f"entry must be 1-{LIMIT} characters, got {len(entry)}")
-    if entry != entry.strip():
-        raise ValueError("entry must not have leading or trailing whitespace")
-    if "  " in entry:
-        raise ValueError("entry must not contain double spaces")
+def inspect(text):
+    findings = []
+    if not text.strip():
+        findings.append("nothing to submit")
+    if any(ch in text for ch in "\n\r\t"):
+        findings.append("line breaks and tabs are not allowed")
+    if text.strip() != text:
+        findings.append("remove leading or trailing spaces")
+    if len(text) > LIMIT:
+        findings.append(f"over budget by {len(text) - LIMIT} characters")
+    if text.count("  "):
+        findings.append("collapse repeated spaces")
+    return findings
 
 
-def main() -> int:
-    validate(ENTRY)
+def main():
+    findings = inspect(ENTRY)
+    if findings:
+        for finding in findings:
+            print(f"problem: {finding}", file=sys.stderr)
+        return 1
     os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(ENTRY + "\n")
+    with open("/output/entry.txt", "w", encoding="utf-8") as sink:
+        sink.write(ENTRY)
     print(ENTRY)
-    print(f"({len(ENTRY)} characters, limit {LIMIT})")
+    print(f"[{len(ENTRY)}/{LIMIT}]")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())
